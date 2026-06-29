@@ -1,0 +1,37 @@
+pipeline {
+  agent any
+
+  environment {
+    APP_NAME = 'gha-lab-app'
+  }
+
+  stages {
+    stage('Build') {
+      steps {
+        sh 'python3 -m pip install -r requirements-dev.txt'
+        sh 'pytest'
+      }
+    }
+
+    stage('Deploy Dev') {
+      steps {
+        sh 'echo "Deploying ${APP_NAME} to dev"'
+      }
+    }
+
+    stage('Approve Prod') {
+      steps {
+        input message: 'Deploy to production?', ok: 'Deploy'
+      }
+    }
+
+    stage('Deploy Prod') {
+      steps {
+        withCredentials([string(credentialsId: 'prod-deploy-token', variable: 'DEPLOY_TOKEN')]) {
+          sh 'echo "Deploying ${APP_NAME} to prod with a protected token"'
+        }
+      }
+    }
+  }
+}
+

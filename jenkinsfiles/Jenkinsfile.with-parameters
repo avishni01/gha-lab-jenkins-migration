@@ -1,0 +1,32 @@
+pipeline {
+  agent any
+
+  parameters {
+    choice(name: 'APP_ENV', choices: ['dev', 'staging', 'prod'], description: 'Target environment')
+    booleanParam(name: 'RUN_LINT', defaultValue: true, description: 'Run lint checks')
+  }
+
+  stages {
+    stage('Install') {
+      steps {
+        sh 'python3 -m pip install -r requirements-dev.txt'
+      }
+    }
+
+    stage('Lint') {
+      when {
+        expression { params.RUN_LINT }
+      }
+      steps {
+        sh 'ruff check .'
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh "APP_ENV=${params.APP_ENV} pytest"
+      }
+    }
+  }
+}
+

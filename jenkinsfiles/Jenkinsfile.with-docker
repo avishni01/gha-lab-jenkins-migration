@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+
+  environment {
+    IMAGE_NAME = 'gha-lab-app'
+  }
+
+  stages {
+    stage('Test') {
+      steps {
+        sh 'python3 -m pip install -r requirements-dev.txt'
+        sh 'pytest'
+      }
+    }
+
+    stage('Docker Build') {
+      steps {
+        sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .'
+      }
+    }
+
+    stage('Smoke Test Image') {
+      steps {
+        sh 'docker run --rm ${IMAGE_NAME}:${BUILD_NUMBER} python -c "import app.main"'
+      }
+    }
+  }
+}
+

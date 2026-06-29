@@ -1,0 +1,30 @@
+pipeline {
+  agent any
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Install') {
+      steps {
+        sh 'python3 -m pip install -r requirements-dev.txt'
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'pytest'
+      }
+    }
+
+    stage('Archive') {
+      steps {
+        archiveArtifacts artifacts: 'test-results/**', allowEmptyArchive: true
+      }
+    }
+  }
+}
+
